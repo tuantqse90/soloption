@@ -1,0 +1,55 @@
+# Localnet component (solana-test-validator): a private Solana chain on this
+# machine, with the SOLOPTION program loaded at its address
+# Part of soloption
+#
+# This component lives at localnet/, so the project root is one level up (../).
+# It needs the Solana CLI (https://solana.com/docs/intro/installation) and the
+# built program (../on-chain/target/deploy/soloption.so: `just build-on-chain`).
+# While it runs, RPC_URL in the shared ../.env points at it: the operator
+# service then uses it, makes its own keys and creates the market on first
+# start. Nothing here is persistent: every start is a new chain.
+
+export PATH := env_var('HOME') + "/.local/share/solana/install/active_release/bin:" + env_var('PATH')
+
+program_id := `grep -o '"address": *"[^"]*"' ../idl/soloption.json | head -1 | cut -d'"' -f4`
+program := "../on-chain/target/deploy/soloption.so"
+
+_check:
+    @command -v solana-test-validator >/dev/null || { echo "solana-test-validator not found: install the Solana CLI (https://solana.com/docs/intro/installation)"; exit 1; }
+    @test -f {{program}} || { echo "The program is not built: just -f ../on-chain/Justfile build"; exit 1; }
+
+# A local chain on http://127.0.0.1:8899. Long-running: Ctrl-C to stop.
+dev: _check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    node ../off-chain/scripts/set-env.mjs RPC_URL=http://127.0.0.1:8899
+    trap 'node ../off-chain/scripts/set-env.mjs RPC_URL=' EXIT
+    echo "Local validator on http://127.0.0.1:8899 with the program {{program_id}}"
+    echo "Now, in another terminal:  just frontend"
+    solana-test-validator --reset --quiet --ledger test-ledger \
+        --bpf-program {{program_id}} {{program}}
+
+# The integration tests: the protocol library and the whole operator service
+# against the real program, on a chain of their own (port 18899), which is
+# started here and stopped afterwards.
+test: _check
+    #!/usr/bin/env bash
+    set -euo pipefail
+    ledger="$(mktemp -d)"
+    solana-test-validator --reset --quiet --ledger "$ledger" \
+        --rpc-port 18899 --faucet-port 19900 --gossip-port 18001 --dynamic-port-range 18002-18030 \
+        --bpf-program {{program_id}} {{program}} > "$ledger/validator.log" 2>&1 &
+    validator=$!
+    trap 'kill $validator 2>/dev/null || true; rm -rf "$ledger"' EXIT
+    for i in $(seq 1 60); do
+        solana -u http://127.0.0.1:18899 cluster-version >/dev/null 2>&1 && break
+        sleep 1
+    done
+    cd ../off-chain
+    just _install
+    RPC_URL=http://127.0.0.1:18899 npx vitest run --no-file-parallelism \
+        src/protocol/solo.integration.test.ts src/service/service.integration.test.ts
+
+clean:
+    @rm -rf test-ledger *.log
+    @node ../off-chain/scripts/set-env.mjs RPC_URL=

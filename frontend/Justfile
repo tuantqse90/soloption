@@ -1,0 +1,33 @@
+# Frontend component (Vite + React + TypeScript): the SOLOPTION web app
+# Part of soloption
+#
+# This component lives at frontend/, so the project root is one level up (../).
+#
+# It talks to the operator service (off-chain/) over HTTP only. It reads the
+# service's URL from API_URL in the shared ../.env and, when no service
+# answers, runs on a built-in simulation and says so on screen.
+
+# Install dependencies when package.json is newer than the install.
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules/.package-lock.json ]; then npm install --no-audit --no-fund; fi
+
+# Type-check and bundle the app into dist/.
+build: _install
+    npm run build
+
+# Unit tests (vitest): money and expiry maths, keys, the simulation, the store.
+test: _install
+    npm run test
+
+# The app, in one command. Starts the operator service when none is running
+# (`just -f ../off-chain/Justfile dev`), then the web UI on
+# http://localhost:5173. Long-running: Ctrl-C stops both.
+dev: _install
+    node scripts/dev.mjs
+
+# The web UI alone, on the built-in simulation. No chain, no service.
+sim: _install
+    node scripts/dev.mjs --sim
+
+clean:
+    rm -rf dist node_modules/.vite

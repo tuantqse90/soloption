@@ -1,0 +1,58 @@
+# On-chain component (Anchor, Rust): the SOLOPTION program
+# Part of soloption
+#
+# This component lives at on-chain/, so the project root is one level up (../).
+# It needs Rust, the Solana CLI and Anchor 1.2
+# (https://www.anchor-lang.com/docs/installation). Its build produces the
+# program (target/deploy/soloption.so) and its IDL, which is copied to
+# ../idl/soloption.json: the contract the off-chain component reads.
+
+export PATH := env_var('HOME') + "/.local/share/solana/install/active_release/bin:" + env_var('HOME') + "/.cargo/bin:" + env_var('HOME') + "/.avm/bin:" + env_var('PATH')
+
+_check:
+    @command -v anchor >/dev/null || { echo "anchor not found: see https://www.anchor-lang.com/docs/installation"; exit 1; }
+
+# Build the program and its IDL. The program's address is the public key of
+# keys/soloption-keypair.json (gitignored) when you have that key; without it
+# the build is still the same program, and `just own-id` gives you an address
+# of your own to deploy it at.
+build: _check
+    @mkdir -p target/deploy
+    @if [ -f keys/soloption-keypair.json ]; then cp keys/soloption-keypair.json target/deploy/soloption-keypair.json; fi
+    anchor build
+    @mkdir -p ../idl && cp target/idl/soloption.json ../idl/soloption.json
+    @echo "IDL written to ../idl/soloption.json"
+
+# Unit tests of the maths and the oracle message, and the program's tests on
+# LiteSVM (an in-process Solana VM): every instruction, and what it refuses.
+# They run the built program, so this builds first.
+test: build
+    cargo test
+
+# Make the program yours: a new address, written into the source and
+# Anchor.toml. Needed once before deploying your own copy, since only the
+# holder of an address's key can deploy there. Build again afterwards.
+own-id: _check
+    @mkdir -p keys target/deploy
+    @test -f keys/soloption-keypair.json || solana-keygen new --no-bip39-passphrase --silent -o keys/soloption-keypair.json
+    @cp keys/soloption-keypair.json target/deploy/soloption-keypair.json
+    anchor keys sync
+    @echo "Program id: $(solana address -k keys/soloption-keypair.json). Now: just build"
+
+# Put the program on a cluster (devnet by default), paid by the operator's
+# key (off-chain/.env.local: `just -f ../off-chain/Justfile keygen`), which
+# becomes its upgrade authority. It needs about 4 SOL there; most of it is the
+# program's rent. Then create the market: `just -f ../off-chain/Justfile deploy`.
+deploy cluster="devnet": build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    test -f keys/soloption-keypair.json || { echo "No program key: just own-id"; exit 1; }
+    keyfile="$(mktemp)"
+    trap 'rm -f "$keyfile"' EXIT
+    (cd ../off-chain && just _install >&2 && npm run --silent start -- keyfile) > "$keyfile"
+    solana program deploy target/deploy/soloption.so \
+        --program-id keys/soloption-keypair.json \
+        --keypair "$keyfile" --url {{cluster}}
+
+clean:
+    @rm -rf target

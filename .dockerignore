@@ -1,0 +1,15 @@
+# The image is built from the repository root (deploy/Dockerfile).
+**/node_modules
+**/dist
+**/.tick
+**/.env.local
+**/*.local.json
+off-chain/deployments/devnet.json
+.git
+frontend
+on-chain
+devnet
+docs
+spec
+deploy/service.env
+deploy/state

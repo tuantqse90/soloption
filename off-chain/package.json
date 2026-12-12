@@ -1,0 +1,50 @@
+{
+  "name": "soloption-off-chain",
+  "version": "0.1.0",
+  "description": "SOLOPTION: the off-chain protocol library and operator service (transactions, CoinGecko oracle, API, keeper)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "bundle-idl": "node scripts/bundle-idl.mjs",
+    "prebuild": "npm run bundle-idl",
+    "build": "tsc",
+    "pretypecheck": "npm run bundle-idl",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "prestart": "npm run bundle-idl",
+    "start": "tsx src/cli.ts",
+    "pretest": "npm run bundle-idl",
+    "test": "vitest run --passWithNoTests --no-file-parallelism"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
+    "@solana/spl-token": "0.4.14",
+    "@solana/web3.js": "1.98.4",
+    "bs58": "6.0.0",
+    "dotenv": "^16.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "^2.0.0"
+  }
+}

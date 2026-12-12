@@ -1,0 +1,6 @@
+.anchor
+target
+**/*.rs.bk
+test-ledger
+# The program's keypair: whoever holds it can deploy at the program's address.
+keys/

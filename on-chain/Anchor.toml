@@ -1,0 +1,20 @@
+[toolchain]
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+soloption = "4ch9rJfPUkGNCbBhMdEybFGZrMy39MecShYnpzMfRLBa"
+
+[programs.devnet]
+soloption = "4ch9rJfPUkGNCbBhMdEybFGZrMy39MecShYnpzMfRLBa"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
+
+[hooks]

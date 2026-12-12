@@ -1,0 +1,81 @@
+# Off-chain component (TypeScript, @solana/web3.js): the SOLOPTION protocol
+# library and its operator service
+# Part of soloption
+#
+# This component lives at off-chain/, so the project root is one level up (../).
+# It reads the program's IDL from ../idl/soloption.json (bundled before every
+# build, test and run; a missing IDL leaves a null placeholder and the
+# commands say what to build) and its chain connection from ../.env.
+
+# Install dependencies only when needed: node_modules is missing, or
+# package.json changed since the last install.
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+
+# Build the importable library into dist/ (JS + type declarations).
+build: _install
+    @npm run --silent build
+
+# Unit tests always; the end-to-end tests when RPC_URL points at a local
+# validator (`just -f ../localnet/Justfile test` sets one up), skipped otherwise.
+test: _install
+    @npm run --silent typecheck
+    @npm run --silent test
+
+# The operator service: prices, quotes, transaction building, settlement.
+# Long-running: Ctrl-C to stop. Publishes API_URL / API_PORT to ../.env while
+# it runs. It creates the market on first start: at once on a local validator
+# (RPC_URL set), and on a public cluster once the program is deployed there
+# and the operator holds a little SOL.
+dev: _install
+    npm run --silent start -- serve
+
+# What is bundled, configured and deployed.
+status: _install
+    @npm run --silent start -- status
+
+# Make the operator's key and the oracle's in .env.local (gitignored). Keys
+# that are already there are kept.
+keygen: _install
+    @npm run --silent start -- keygen
+
+# Create the market of the program on the configured network: the test
+# stablecoin, the configuration and the vault, and <liquidity> tUSD of first
+# liquidity. The program itself is deployed by `just -f ../on-chain/Justfile
+# deploy`. Records the instance in deployments/<network>.json.
+deploy liquidity="50000": _install
+    npm run --silent start -- deploy {{liquidity}}
+
+# Pause trading. Only new trades stop; settlement, refunds and withdrawals
+# keep working.
+pause: _install
+    npm run --silent start -- pause
+
+unpause: _install
+    npm run --silent start -- unpause
+
+# Take the protocol's fees out of the vault into the operator's wallet, when it
+# is the treasury (the default). A running operator service does this by
+# itself once COLLECT_FEES_AT tUSD have gathered. With no amount: all of them.
+collect amount="": _install
+    npm run --silent start -- collect {{amount}}
+
+# Change one numeric protocol parameter. Names as in src/protocol/solo.ts
+# (`Params`), values in the parameter's own unit: `just set refundDelayMs
+# 21600000` is six hours.
+set name value: _install
+    npm run --silent start -- set {{name}} {{value}}
+
+# Play a whole session against a running service, over its API only: a new
+# wallet takes from the faucet, funds a trading account, places <trades>
+# one-tap trades, waits for them to settle and withdraws; then it deposits
+# into the vault, asks to withdraw, cancels and asks again. With `wait` it
+# stays until the keeper has paid that request, however long the notice is.
+# Uses API_URL from ../.env unless a <url> is given.
+smoke url="" trades="3" wait="": _install
+    npm run --silent start -- smoke "{{url}}" "{{trades}}" "{{wait}}"
+
+# Remove build output, and the service's connection details from ../.env.
+clean:
+    @rm -rf node_modules dist .solo
+    @node scripts/set-env.mjs --clear
