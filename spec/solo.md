@@ -219,6 +219,10 @@ the block, so nobody can hold up a result by using the vault first.
 ### 5.6 The faucet
 
 - **`init_faucet()`** — creates the USDC mint. Once per program.
+- **`name_faucet_token()`** — anyone, once. Creates the mint's Metaplex Token
+  Metadata account, so wallets and explorers show it as "Test USDC
+  (SOLOPTION)", symbol USDC. The text is fixed in the program and the metadata
+  is immutable; its update authority is the faucet PDA, which nobody holds.
 - **`faucet(amount)`** — anyone. Mints up to 10 000 USDC per instruction to any
   USDC token account.
 

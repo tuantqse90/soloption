@@ -191,3 +191,86 @@ pub fn handle_faucet(ctx: Context<Faucet>, amount: u64) -> Result<()> {
         amount,
     )
 }
+
+/// Metaplex Token Metadata: the program wallets and explorers read a token's
+/// name from.
+pub const TOKEN_METADATA_ID: Pubkey = pubkey!("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
+/// What the test stablecoin is called in a wallet. It says what it is: a test
+/// token of this market's own, not Circle's USDC.
+pub const FAUCET_TOKEN_NAME: &str = "Test USDC (SOLOPTION)";
+pub const FAUCET_TOKEN_SYMBOL: &str = "USDC";
+
+#[derive(Accounts)]
+pub struct NameFaucetToken<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(seeds = [TUSD_MINT_SEED], bump)]
+    pub tusd_mint: Account<'info, Mint>,
+    /// CHECK: the mint authority PDA: it signs for the name, and keeps the
+    /// (frozen) right to change it.
+    #[account(seeds = [FAUCET_SEED], bump)]
+    pub faucet: UncheckedAccount<'info>,
+    /// CHECK: the mint's metadata account, derived and created by the
+    /// metadata program; its address is checked here.
+    #[account(
+        mut,
+        seeds = [b"metadata", TOKEN_METADATA_ID.as_ref(), tusd_mint.key().as_ref()],
+        bump,
+        seeds::program = TOKEN_METADATA_ID,
+    )]
+    pub metadata: UncheckedAccount<'info>,
+    /// CHECK: checked by address.
+    #[account(address = TOKEN_METADATA_ID @ SoloError::WrongAccount)]
+    pub token_metadata_program: UncheckedAccount<'info>,
+    pub system_program: Program<'info, System>,
+}
+
+/// Give the test stablecoin its name and symbol, once and for good: the
+/// metadata is created immutable, and its text is fixed in this program, so
+/// it does not matter who calls this.
+pub fn handle_name_faucet_token(ctx: Context<NameFaucetToken>) -> Result<()> {
+    use anchor_lang::solana_program::{
+        instruction::{AccountMeta, Instruction},
+        program::invoke_signed,
+    };
+    // CreateMetadataAccountV3, as Borsh: the instruction's number, then
+    // DataV2 { name, symbol, uri, seller_fee_basis_points, creators,
+    // collection, uses }, is_mutable, collection_details.
+    let mut data = vec![33u8];
+    for text in [FAUCET_TOKEN_NAME, FAUCET_TOKEN_SYMBOL, ""] {
+        data.extend_from_slice(&(text.len() as u32).to_le_bytes());
+        data.extend_from_slice(text.as_bytes());
+    }
+    data.extend_from_slice(&0u16.to_le_bytes());
+    data.extend_from_slice(&[0, 0, 0]); // no creators, collection or uses
+    data.push(0); // not mutable
+    data.push(0); // no collection details
+
+    let a = &ctx.accounts;
+    let instruction = Instruction {
+        program_id: TOKEN_METADATA_ID,
+        accounts: vec![
+            AccountMeta::new(a.metadata.key(), false),
+            AccountMeta::new_readonly(a.tusd_mint.key(), false),
+            AccountMeta::new_readonly(a.faucet.key(), true),
+            AccountMeta::new(a.payer.key(), true),
+            AccountMeta::new_readonly(a.faucet.key(), true),
+            AccountMeta::new_readonly(a.system_program.key(), false),
+        ],
+        data,
+    };
+    let seeds: &[&[u8]] = &[FAUCET_SEED, &[ctx.bumps.faucet]];
+    invoke_signed(
+        &instruction,
+        &[
+            a.metadata.to_account_info(),
+            a.tusd_mint.to_account_info(),
+            a.faucet.to_account_info(),
+            a.payer.to_account_info(),
+            a.system_program.to_account_info(),
+            a.token_metadata_program.to_account_info(),
+        ],
+        &[seeds],
+    )?;
+    Ok(())
+}

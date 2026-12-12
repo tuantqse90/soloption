@@ -43,6 +43,12 @@ pub mod soloption {
         instructions::admin::handle_faucet(ctx, amount)
     }
 
+    /// Name the test stablecoin for wallets and explorers ("Test USDC
+    /// (SOLOPTION)", symbol USDC), through the Token Metadata program.
+    pub fn name_faucet_token(ctx: Context<NameFaucetToken>) -> Result<()> {
+        instructions::admin::handle_name_faucet_token(ctx)
+    }
+
     // ---------------------------------------------------------------- vault
 
     pub fn deposit(ctx: Context<Deposit>, amount: u64, min_shares: u64) -> Result<()> {

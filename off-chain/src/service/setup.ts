@@ -38,6 +38,7 @@ const LOG_LINES = 12;
  */
 export function stepAfter(reported: string): string {
   if (reported.startsWith("USDC created")) return "Creating the market and its vault";
+  if (reported.startsWith("Test token named")) return "Creating the market and its vault";
   if (reported.startsWith("Market initialised") || reported.startsWith("Market already")) {
     return "Giving the vault its first liquidity";
   }

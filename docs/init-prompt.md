@@ -79,7 +79,7 @@ run on `solana-test-validator`.
 - **`on-chain/`** — one Anchor program. Accounts: `Config`, `Vault` (one token
   account holds everything; the vault's books say whose it is), `Position`,
   `Withdrawal`, `TradingAccount`. Instructions: `initialize`, `set_config`,
-  `collect_fees`, `init_faucet`, `faucet`, `deposit`, `request_withdraw`,
+  `collect_fees`, `init_faucet`, `name_faucet_token`, `faucet`, `deposit`, `request_withdraw`,
   `pay_withdrawal`, `cancel_withdrawal`, `fund_account`, `withdraw_account`,
   `open`, `open_from_account`, `settle`, `refund`.
 - **`off-chain/`** — the protocol library (an IDL-driven client: one builder

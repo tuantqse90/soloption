@@ -1,7 +1,7 @@
 import type { Connection, Keypair } from "@solana/web3.js";
 
 import { type DeploymentFile, type NetworkName, sendAndConfirm } from "./node.js";
-import { type Params, Solo } from "./protocol/solo.js";
+import { type Params, Solo, TOKEN_METADATA_ID } from "./protocol/solo.js";
 
 // Launching an instance of the market: the program is already on chain (a
 // local validator loads it at start; on a public cluster `solana program
@@ -49,6 +49,20 @@ export async function seedVault(solo: Solo, operator: Keypair, amount: bigint, l
   log(`Vault seeded with ${amount / TUSD} USDC in ${signature}`);
 }
 
+/**
+ * Give the test stablecoin its name in wallets ("Test USDC (SOLOPTION)",
+ * symbol USDC), where the chain has the Token Metadata program (a public
+ * cluster; a bare local validator has not) and the name is not there yet.
+ */
+export async function nameTestToken(solo: Solo, operator: Keypair, log: (line: string) => void = () => {}): Promise<boolean> {
+  const { connection } = solo;
+  const [program, metadata] = await connection.getMultipleAccountsInfo([TOKEN_METADATA_ID, solo.tusdMetadata]);
+  if (!program?.executable || metadata) return false;
+  const signature = await sendAndConfirm(connection, [solo.nameFaucetToken({ payer: operator.publicKey })], [operator]);
+  log(`Test token named for wallets: Test USDC (SOLOPTION), symbol USDC (${signature})`);
+  return true;
+}
+
 /** Is the program on this chain? */
 export async function programIsDeployed(solo: Solo): Promise<boolean> {
   const info = await solo.connection.getAccountInfo(solo.programId);
@@ -77,6 +91,8 @@ export async function deployInstance(input: DeployInput): Promise<DeploymentFile
     const signature = await sendAndConfirm(connection, [solo.initFaucet({ payer: me })], [operator]);
     log(`USDC created: ${solo.tusdMint.toBase58()} (${signature})`);
   }
+
+  await nameTestToken(solo, operator, log);
 
   let config = await solo.fetchConfig();
   if (config === null) {

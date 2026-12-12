@@ -138,7 +138,7 @@ service from the command line: faucet, one-tap trades, settlement, the vault.
 | Program | [`4ch9rJfPUkGNCbBhMdEybFGZrMy39MecShYnpzMfRLBa`](https://explorer.solana.com/address/4ch9rJfPUkGNCbBhMdEybFGZrMy39MecShYnpzMfRLBa?cluster=devnet) |
 | Config | `Gqxkv5vqeteSmhzXwukcrCDL2vZ1kFVRS3yySfP8kujR` |
 | Vault | [`813eWXWbtuuCAiKsJWhPBRqeppVsxW2ZirJGzYHSyVxy`](https://explorer.solana.com/address/813eWXWbtuuCAiKsJWhPBRqeppVsxW2ZirJGzYHSyVxy?cluster=devnet) |
-| Test USDC (this market's own token, not Circle's) | `D5zyhFvJMgHuzQPiS8EzxycmWkKfP7F8JewRBotnAnPN` |
+| Test USDC (this market's own token, not Circle's; named "Test USDC (SOLOPTION)" in wallets) | `D5zyhFvJMgHuzQPiS8EzxycmWkKfP7F8JewRBotnAnPN` |
 | Oracle key | `6WJuSV54yU2ygzMjamcxG7oZeRheNknL9cdCBA4QjxwA` |
 | Operator (fee payer, admin) | `BALbujv8osF7o3EA9m5qNjZnQPnmJMTyNrwxgTPemA5H` |
 

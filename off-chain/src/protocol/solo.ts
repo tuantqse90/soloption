@@ -170,6 +170,9 @@ function configArgs(args: ConfigArgs): Record<string, unknown> {
   };
 }
 
+/** Metaplex Token Metadata: the program wallets and explorers read a token's name from. */
+export const TOKEN_METADATA_ID = new PublicKey("metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s");
+
 export class Solo {
   readonly programId: PublicKey;
   readonly config: PublicKey;
@@ -438,6 +441,25 @@ export class Solo {
   /** Create USDC, the test stablecoin. Once per program. */
   initFaucet(input: { payer: PublicKey | string }) {
     return this.ix("init_faucet", { payer: key(input.payer), tusdMint: this.tusdMint, faucet: this.faucetAuthority });
+  }
+
+  /** The Token Metadata account of the test stablecoin's mint: where wallets read its name. */
+  get tusdMetadata(): PublicKey {
+    return PublicKey.findProgramAddressSync(
+      [Buffer.from("metadata"), TOKEN_METADATA_ID.toBuffer(), this.tusdMint.toBuffer()],
+      TOKEN_METADATA_ID,
+    )[0];
+  }
+
+  /** Name the test stablecoin for wallets and explorers. Once: the name is fixed in the program. */
+  nameFaucetToken(input: { payer: PublicKey | string }) {
+    return this.ix("name_faucet_token", {
+      payer: key(input.payer),
+      tusdMint: this.tusdMint,
+      faucet: this.faucetAuthority,
+      metadata: this.tusdMetadata,
+      tokenMetadataProgram: TOKEN_METADATA_ID,
+    });
   }
 
   /** Mint test USDC to a token account: at most 10,000 at a time. */
