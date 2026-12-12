@@ -5,7 +5,7 @@ frontend as static files, and one reverse proxy in front of both so the app and
 its API share an origin.
 
 ```
- browser ── HTTPS ──▶ Caddy ──┬─ /v1/*  ─▶ 127.0.0.1:7710  operator service (container)
+ browser ── HTTPS ──▶ Caddy ──┬─ /v1/*  ─▶ 127.0.0.1:7711  operator service (container)
                               └─ the rest ─▶ /opt/soloption/web  (frontend/dist)
 ```
 
@@ -16,7 +16,7 @@ Nothing here is needed to run the project locally: `just frontend` does that.
 | File | What it is |
 |------|------------|
 | `Dockerfile` | The operator service. Build context: the repository root. |
-| `compose.yml` | Runs it, bound to `127.0.0.1:7710`, with its trade history in `deploy/state/`. |
+| `compose.yml` | Runs it, bound to `127.0.0.1:7711`, with its trade history in `deploy/state/`. |
 | `Caddyfile` | The site block: static files, and `/v1/*` proxied to the service (server-sent events unbuffered). |
 | `service.env` | Not in the repository. The service's secrets, with the keys of [`off-chain/.env.example`](../off-chain/.env.example). |
 

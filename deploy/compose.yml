@@ -31,7 +31,7 @@ services:
       # 1 USDC has gathered. The default is 100.
       COLLECT_FEES_AT: "1"
     ports:
-      - "127.0.0.1:7710:8787"
+      - "127.0.0.1:7711:8787"
     volumes:
       - ./state:/app/off-chain/.solo
     logging:

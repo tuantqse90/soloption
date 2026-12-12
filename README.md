@@ -7,6 +7,9 @@ transaction against an on-chain liquidity vault, the trader pays no gas and
 signs no popup, and every price (the entry and the settlement) is a
 **CoinGecko API** price signed by the oracle and verified by the program.
 
+**Try it:** [soloption.nerfdev.com](https://soloption.nerfdev.com), on Solana Devnet. No SOL needed:
+connect, take test funds, turn on one tap.
+
 Built for *Long Tail: a CoinGecko API Hackathon on Solana* (Trading &
 Financial Markets). Test tokens only; see [Trust and limits](#trust-and-limits).
 

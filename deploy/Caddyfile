@@ -1,11 +1,11 @@
 # Site block for the hosted app: the built frontend as static files, and the
 # operator service behind /v1 on the same origin (so the build needs no
 # VITE_API_URL). Add it to the server's Caddyfile.
-soloption.example.com {
+soloption.nerfdev.com {
 	@api path /v1/*
 	handle @api {
 		# The service compresses its own long answers; nothing is added here.
-		reverse_proxy 127.0.0.1:7710 {
+		reverse_proxy 127.0.0.1:7711 {
 			# /v1/stream is server-sent events: pass each one on at once.
 			flush_interval -1
 		}
