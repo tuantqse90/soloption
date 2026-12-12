@@ -10,7 +10,7 @@ file is corrected.
 ## 1. Product
 
 SOLOPTION is short-term **Higher/Lower** options on Solana, on prices from the
-**CoinGecko API**. A trader picks a market, a stake in **tUSD** and an expiry
+**CoinGecko API**. A trader picks a market, a stake in **USDC** and an expiry
 3, 5 or 15 minutes away, then taps Higher or Lower. A **liquidity vault** is
 the counterparty: it locks the possible winnings next to the stake when the
 trade opens, and the trade settles itself at expiry from a signed price.
@@ -145,7 +145,7 @@ described in `off-chain/.env.example`.
 
 ## 5. HTTP API (`API_URL`, default `http://127.0.0.1:8787`)
 
-All bodies are JSON. Amounts are decimal strings in base units (tUSD has 6
+All bodies are JSON. Amounts are decimal strings in base units (USDC has 6
 decimals; SOL is in lamports). Prices are numbers (USD). Times are POSIX
 milliseconds. Addresses and public keys are base58; signatures are hex (64
 bytes); transactions and messages are base64. Errors: HTTP 4xx/5xx with
@@ -234,7 +234,7 @@ GET  /v1/vault?address=<address>      -> Vault
             requests: [{ id, shares, value, claimableAt, state: "waiting" | "due" }] }
 
 POST /v1/faucet   { address }         -> { txHash, tusd, sol: null }
-  Operator-paid: creates the address's tUSD account and mints test tUSD to it.
+  Operator-paid: creates the address's USDC account and mints test USDC to it.
 
 Wallet-signed transactions (owner actions, and trades without one tap):
 

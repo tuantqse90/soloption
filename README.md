@@ -123,7 +123,7 @@ just -f off-chain/Justfile keygen    # operator + oracle keys, in off-chain/.env
 # send ~4 devnet SOL to the operator address it prints (https://faucet.solana.com)
 just -f on-chain/Justfile own-id     # only if you do not hold this repo's program key
 just -f on-chain/Justfile deploy     # the program
-just -f off-chain/Justfile deploy    # the market: tUSD, config, vault, 50 000 tUSD of liquidity
+just -f off-chain/Justfile deploy    # the market: USDC, config, vault, 50 000 USDC of liquidity
 just frontend
 ```
 
@@ -138,7 +138,7 @@ service from the command line: faucet, one-tap trades, settlement, the vault.
 | Program | [`4ch9rJfPUkGNCbBhMdEybFGZrMy39MecShYnpzMfRLBa`](https://explorer.solana.com/address/4ch9rJfPUkGNCbBhMdEybFGZrMy39MecShYnpzMfRLBa?cluster=devnet) |
 | Config | `Gqxkv5vqeteSmhzXwukcrCDL2vZ1kFVRS3yySfP8kujR` |
 | Vault | [`813eWXWbtuuCAiKsJWhPBRqeppVsxW2ZirJGzYHSyVxy`](https://explorer.solana.com/address/813eWXWbtuuCAiKsJWhPBRqeppVsxW2ZirJGzYHSyVxy?cluster=devnet) |
-| tUSD (test stablecoin) | `D5zyhFvJMgHuzQPiS8EzxycmWkKfP7F8JewRBotnAnPN` |
+| Test USDC (this market's own token, not Circle's) | `D5zyhFvJMgHuzQPiS8EzxycmWkKfP7F8JewRBotnAnPN` |
 | Oracle key | `6WJuSV54yU2ygzMjamcxG7oZeRheNknL9cdCBA4QjxwA` |
 | Operator (fee payer, admin) | `BALbujv8osF7o3EA9m5qNjZnQPnmJMTyNrwxgTPemA5H` |
 

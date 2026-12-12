@@ -243,7 +243,7 @@ export const Spinner = ({ size = 14 }: { size?: number }) => (
 );
 
 // The marks of the majors, from the cryptocurrency-icons set (CC0 1.0), kept
-// here as path data. tUSD is this project's own test token and gets a badge
+// here as path data. The test USDC is this project's own token and gets a badge
 // drawn here. Every other market shows the logo the service sends with it
 // (CoinGecko's), and a lettered badge until that loads or when there is none.
 const BTC_PATH =
@@ -323,7 +323,7 @@ const brokenImages = new Set<string>();
 
 /**
  * The logo of a market's coin ("BTC/USD" → Bitcoin), as a round badge. Drawn
- * here for the majors and tUSD; for any other market the logo the service
+ * here for the majors and USDC; for any other market the logo the service
  * sent with it, when there is one and it loads.
  */
 export function Coin({ symbol, size = 24 }: { symbol: string; size?: number }) {

@@ -40,9 +40,9 @@ describe("a setup", () => {
     setup.deploy();
     const seen = [setup.health().setup.doing];
     for (const line of [
-      "tUSD created: D5zyhFvJ (2QbrES5X)",
+      "USDC created: D5zyhFvJ (2QbrES5X)",
       "Market initialised: config Gqxkv5vq, vault 813eWXWb (337uvCNE)",
-      "Vault seeded with 50000 tUSD in 2Ca974HN",
+      "Vault seeded with 50000 USDC in 2Ca974HN",
     ]) {
       setup.note(line);
       seen.push(setup.health().setup.doing);
@@ -108,13 +108,13 @@ describe("the stand-in API", () => {
 
     setup.held = 150_000_000n;
     setup.deploy();
-    setup.note("tUSD created: D5zyhFvJ (2QbrES5X)");
+    setup.note("USDC created: D5zyhFvJ (2QbrES5X)");
     expect(await (await fetch(`${url}/v1/health`)).json()).toMatchObject({
       ok: false,
       setup: {
         phase: "deploying",
         held: "150000000",
-        log: ["tUSD created: D5zyhFvJ (2QbrES5X)"],
+        log: ["USDC created: D5zyhFvJ (2QbrES5X)"],
         doing: "Creating the market and its vault",
       },
     });

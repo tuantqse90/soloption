@@ -16,19 +16,19 @@ services:
       # The house bots (off-chain/src/service/bots.ts), so the demo is never
       # empty: eight traders placing one trade about every three minutes
       # between them, and a liquidity bot that fills the vault to 500 000 test
-      # tUSD. They stand still while the operator holds under 0.2 SOL.
+      # USDC. They stand still while the operator holds under 0.2 SOL.
       BOTS: "8"
       BOTS_EVERY_SECONDS: "180"
       BOTS_VAULT_TARGET: "500000"
       BOTS_MIN_OPERATOR_SOL: "0.2"
       # What a win pays follows a market's volume
-      # (off-chain/src/service/payout.ts): 90% when quiet, 95% once 250 tUSD
+      # (off-chain/src/service/payout.ts): 90% when quiet, 95% once 250 USDC
       # was staked on it within the hour, a point every 50. The default is
       # 1 000; this low, the bots and one visitor are enough to move a rate.
       PAYOUT_FULL_VOLUME: "250"
       # The protocol's fee (0.5% of every stake) waits in the vault; the
       # keeper collects it for the treasury, here the operator's own key, once
-      # 1 tUSD has gathered. The default is 100.
+      # 1 USDC has gathered. The default is 100.
       COLLECT_FEES_AT: "1"
     ports:
       - "127.0.0.1:7710:8787"

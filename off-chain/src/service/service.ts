@@ -125,7 +125,7 @@ export type ServiceOptions = {
   durations: Duration[];
   /**
    * The keeper takes the protocol's fees out of the vault when they reach
-   * this much (tUSD units), if the operator is the treasury. Left out, or 0:
+   * this much (USDC units), if the operator is the treasury. Left out, or 0:
    * it never does.
    */
   collectAt?: bigint;
@@ -306,7 +306,7 @@ function amount(value: unknown, name: string): bigint {
   return parsed;
 }
 
-/** tUSD units as a figure for the log: 12.50. */
+/** USDC units as a figure for the log: 12.50. */
 function money(units: bigint): string {
   return `${units / 1_000_000n}.${(units % 1_000_000n).toString().padStart(6, "0").slice(0, 2)}`;
 }
@@ -1435,7 +1435,7 @@ export class Service {
 
   // ----------------------------------------------------------------- faucet
 
-  /** Operator-paid: test tUSD. No SOL: nobody but the operator pays fees. */
+  /** Operator-paid: test USDC. No SOL: nobody but the operator pays fees. */
   faucet(body: { address?: unknown }, client = "local") {
     return this.locked(() =>
       this.wrap(async () => {
@@ -1470,7 +1470,7 @@ export class Service {
     return this.locked(() => this.wrap(async () => ({ txHash: await this.give(ownerOf(address), tusd) })));
   }
 
-  /** Mint test tUSD to an address's token account, making the account if need be. */
+  /** Mint test USDC to an address's token account, making the account if need be. */
   private async give(address: string, tusd: bigint): Promise<string> {
     const { solo } = this;
     if (!solo.stableMint.equals(solo.tusdMint)) {
@@ -1662,7 +1662,7 @@ export class Service {
           this.collecting = false;
           this.feesCollected += watch.amount;
           this.saveState();
-          this.log(`Collected ${money(watch.amount)} tUSD of protocol fees in ${signature}`);
+          this.log(`Collected ${money(watch.amount)} USDC of protocol fees in ${signature}`);
         } else {
           owners.add(watch.owner);
         }
@@ -1817,7 +1817,7 @@ export class Service {
       { kind: "collect", amount: vault.fees },
     );
     this.collecting = true;
-    this.log(`Collecting ${money(vault.fees)} tUSD of protocol fees in ${txHash}`);
+    this.log(`Collecting ${money(vault.fees)} USDC of protocol fees in ${txHash}`);
     return true;
   }
 

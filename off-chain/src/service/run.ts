@@ -252,7 +252,7 @@ export type BotsConfig = {
 /**
  * The bots asked for in the environment: `BOTS` (how many trade, up to
  * eight), `BOTS_EVERY_SECONDS` (one trade about this often, default 180),
- * `BOTS_VAULT_TARGET` (tUSD the liquidity bot fills the vault to) and
+ * `BOTS_VAULT_TARGET` (USDC the liquidity bot fills the vault to) and
  * `BOTS_MIN_OPERATOR_SOL` (default 0.2). Nothing set: no bots.
  */
 export function botsFromEnv(env: NodeJS.ProcessEnv = process.env): BotsConfig | undefined {
@@ -300,18 +300,18 @@ export type ServeOptions = {
   payout?: PayoutSchedule;
   /**
    * The keeper collects the protocol's fees when the vault holds this much of
-   * them (tUSD units). Left out: `COLLECT_FEES_AT` (whole tUSD), else 100.
+   * them (USDC units). Left out: `COLLECT_FEES_AT` (whole USDC), else 100.
    */
   collectAt?: bigint;
   /** How often the keeper runs. Left out: every second locally, every three on a cluster. */
   keepEveryMs?: number;
 };
 
-/** `COLLECT_FEES_AT`: whole tUSD of fees worth a collecting transaction; 0 is never. */
+/** `COLLECT_FEES_AT`: whole USDC of fees worth a collecting transaction; 0 is never. */
 export function collectAtFromEnv(env: NodeJS.ProcessEnv = process.env): bigint {
   const text = (env.COLLECT_FEES_AT ?? "").trim();
   if (text === "") return 100n * TUSD;
-  if (!/^[0-9]{1,12}$/.test(text)) throw new Error("COLLECT_FEES_AT is a whole number of tUSD");
+  if (!/^[0-9]{1,12}$/.test(text)) throw new Error("COLLECT_FEES_AT is a whole number of USDC");
   return BigInt(text) * TUSD;
 }
 

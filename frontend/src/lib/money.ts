@@ -1,4 +1,4 @@
-// Money is bigint base units end to end: tUSD has 6 decimals, SOL has 9
+// Money is bigint base units end to end: USDC has 6 decimals, SOL has 9
 // (lamports). Numbers only appear in prices and in what is printed.
 
 export const TUSD_DECIMALS = 6;
@@ -83,7 +83,7 @@ export function mulBps(amount: bigint, bps: number): bigint {
   return (amount * BigInt(Math.trunc(bps))) / 10_000n;
 }
 
-/** Whole tUSD as base units. */
+/** Whole USDC as base units. */
 export function tusd(whole: number): bigint {
   return BigInt(Math.trunc(whole)) * 10n ** BigInt(TUSD_DECIMALS);
 }

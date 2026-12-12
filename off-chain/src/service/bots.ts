@@ -33,7 +33,7 @@ export type Persona = {
   name: string;
   avatar: string;
   style: Style;
-  /** Least and most it stakes, in whole tUSD. */
+  /** Least and most it stakes, in whole USDC. */
   stake: [number, number];
   /** Which of the offered round lengths it plays: the shortest, or the next. */
   rounds: "short" | "long";
@@ -56,7 +56,7 @@ export const PERSONAS: readonly Persona[] = [
   { name: "Vitalik Bullterin", avatar: "🦄", style: "majors", stake: [2, 20], rounds: "short" },
 ];
 
-/** The one that only provides liquidity: it mints test tUSD and puts it in the vault. */
+/** The one that only provides liquidity: it mints test USDC and puts it in the vault. */
 export const LIQUIDITY_PERSONA = { name: "Jerome Printer", avatar: "💸" } as const;
 
 /** One market as a bot sees it. */
@@ -332,7 +332,7 @@ export class Bots {
     if (now - bot.grantedAt < this.options.waitMs * 6) return;
     await this.options.host.grant(bot.address, tusd);
     bot.grantedAt = now;
-    this.log(`Bot ${bot.name}: given ${tusd / TUSD} tUSD`);
+    this.log(`Bot ${bot.name}: given ${tusd / TUSD} USDC`);
   }
 
   /** See that a trader has a funded trading account under its trading key. */
@@ -350,7 +350,7 @@ export class Bots {
     if (!bot.pending) return;
 
     const inWallet = BigInt(balance.wallet?.tusd ?? "0");
-    // The operator pays every fee: a bot's wallet needs tUSD and nothing else.
+    // The operator pays every fee: a bot's wallet needs USDC and nothing else.
     if (inWallet < GRANT / 2n) {
       await this.ask(bot, GRANT, now);
       bot.waitUntil = now + waitMs;
@@ -360,7 +360,7 @@ export class Bots {
       amount: inWallet.toString(),
       session: live ? session : { key: bot.session.publicKey, expiry: now + SESSION_MS },
     });
-    this.log(`Bot ${bot.name}: trading account funded with ${inWallet / TUSD} tUSD`);
+    this.log(`Bot ${bot.name}: trading account funded with ${inWallet / TUSD} USDC`);
     bot.waitUntil = now + waitMs;
   }
 
@@ -382,7 +382,7 @@ export class Bots {
       return;
     }
     await this.walletTx(bot, "vault.deposit", { amount: chunk.toString() });
-    this.log(`Bot ${bot.name}: ${chunk / TUSD} tUSD into the vault`);
+    this.log(`Bot ${bot.name}: ${chunk / TUSD} USDC into the vault`);
     bot.waitUntil = now + waitMs * 2;
   }
 

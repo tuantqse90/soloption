@@ -157,7 +157,7 @@ function ConnectSheet({ onClose }: { onClose: () => void }) {
         </div>
         {empty ? (
           <>
-            <p className="lead">This wallet has no tUSD yet. Test funds are free.</p>
+            <p className="lead">This wallet has no USDC yet. Test funds are free.</p>
             <FaucetButton />
           </>
         ) : null}
@@ -263,7 +263,7 @@ function OneTapSheet({ onClose }: { onClose: () => void }) {
       <p className="lead">No wallet popup on every trade. You sign once now; after that a tap places a trade.</p>
       {walletTusd === 0n ? (
         <div className="note">
-          Your wallet has no tUSD yet.
+          Your wallet has no USDC yet.
           <FaucetButton compact />
         </div>
       ) : null}
@@ -304,7 +304,7 @@ function OneTapSheet({ onClose }: { onClose: () => void }) {
           Withdraw or move your money
         </div>
       </div>
-      {tooMuch ? <ErrorNote text="Your wallet does not hold that much tUSD." /> : null}
+      {tooMuch ? <ErrorNote text="Your wallet does not hold that much USDC." /> : null}
       {stage.kind === "error" ? <ErrorNote text={stage.text} /> : null}
       <button className="btn btn-primary" disabled={parsed === null || parsed <= 0n || tooMuch} onClick={submit}>
         <IconShield size={16} stroke={2} /> Sign once to turn on
@@ -343,7 +343,7 @@ function DepositSheet({ onClose }: { onClose: () => void }) {
             <IconCheck size={30} stroke={2.4} />
           </div>
           <div className="state-title">{usd(parsed ?? 0n)} on its way</div>
-          <div className="state-text">tUSD to your trading account, on chain in {blockWait(config?.blockTimeMs)}.</div>
+          <div className="state-text">USDC to your trading account, on chain in {blockWait(config?.blockTimeMs)}.</div>
           <TxLink hash={stage.txHash} />
         </div>
         <button className="btn btn-primary" onClick={onClose}>
@@ -357,7 +357,7 @@ function DepositSheet({ onClose }: { onClose: () => void }) {
       <div className="source">
         <Coin symbol="TUSD" size={30} />
         <div className="source-text">
-          <b>tUSD in your wallet</b>
+          <b>USDC in your wallet</b>
           <span>{usd(walletTusd)} available</span>
         </div>
       </div>
@@ -394,7 +394,7 @@ function DepositSheet({ onClose }: { onClose: () => void }) {
               <dd>in {blockWait(config?.blockTimeMs)}</dd>
             </div>
           </dl>
-          {tooMuch ? <ErrorNote text="Your wallet does not hold that much tUSD." /> : null}
+          {tooMuch ? <ErrorNote text="Your wallet does not hold that much USDC." /> : null}
           {stage.kind === "error" ? <ErrorNote text={stage.text} /> : null}
           <button
             className="btn btn-primary"
@@ -413,7 +413,7 @@ function DepositSheet({ onClose }: { onClose: () => void }) {
           <Coin symbol="TUSD" size={30} />
         </span>
         <div className="source-text">
-          <b>Test faucet, free tUSD</b>
+          <b>Test faucet, free USDC</b>
           <span>
             {usd(config?.faucet.tusd ?? "0", { cents: false })} to your wallet
             {config?.faucet.sol ? `, with ${sol(config.faucet.sol)}` : ""}
@@ -451,7 +451,7 @@ function WithdrawSheet({ onClose }: { onClose: () => void }) {
           </div>
           <div className="state-title">{usd(parsed ?? 0n)} sent</div>
           <div className="state-text">
-            tUSD to {wallet ? shorten(wallet.address, 10, 4) : "your wallet"}, on chain in {blockWait(config?.blockTimeMs)}.
+            USDC to {wallet ? shorten(wallet.address, 10, 4) : "your wallet"}, on chain in {blockWait(config?.blockTimeMs)}.
           </div>
           <TxLink hash={stage.txHash} />
         </div>

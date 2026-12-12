@@ -21,10 +21,10 @@ import { smoke } from "./smoke.js";
 //
 //   npx tsx src/cli.ts status            what is bundled, configured, deployed
 //   npx tsx src/cli.ts keygen            make operator keys in .env.local
-//   npx tsx src/cli.ts deploy [tUSD]     create the market, seed its vault
+//   npx tsx src/cli.ts deploy [USDC]     create the market, seed its vault
 //   npx tsx src/cli.ts pause | unpause   the pause switch
 //   npx tsx src/cli.ts set <name> <value>   one numeric parameter
-//   npx tsx src/cli.ts collect [tUSD]    take the protocol's fees out of the vault
+//   npx tsx src/cli.ts collect [USDC]    take the protocol's fees out of the vault
 //   npx tsx src/cli.ts serve             run the operator service
 //   npx tsx src/cli.ts smoke [url] [n] [wait]   play a session against a running service
 
@@ -79,13 +79,13 @@ async function status(): Promise<void> {
     const p = config.params;
     log(`Config:   ${solo.config.toBase58()}`);
     log(`Vault:    ${solo.vault.toBase58()}`);
-    log(`  holds   ${money(vault.liquid)} tUSD liquid, ${money(vault.reserved)} reserved, ${money(vault.shares)} shares`);
+    log(`  holds   ${money(vault.liquid)} USDC liquid, ${money(vault.reserved)} reserved, ${money(vault.shares)} shares`);
     log(`Stable:   ${config.stableMint}`);
     log(`Admin:    ${config.admin}`);
     log(`Oracle:   ${config.oracle}`);
     log(`Paused:   ${config.paused}`);
     log(
-      `Fee:      ${p.protocolFeeBps / 100}% of every stake, ${money(vault.fees)} tUSD waiting ` +
+      `Fee:      ${p.protocolFeeBps / 100}% of every stake, ${money(vault.fees)} USDC waiting ` +
         `in the vault for the treasury ${config.treasury}`,
     );
   } catch (error) {
@@ -182,7 +182,7 @@ async function setCommand(name: string | undefined, value: string | undefined): 
  */
 async function collectCommand(amount: string | undefined): Promise<void> {
   if (amount !== undefined && !/^[0-9]{1,12}$/.test(amount)) {
-    console.error("Usage: collect [whole tUSD]; with no amount, all the fees the vault holds");
+    console.error("Usage: collect [whole USDC]; with no amount, all the fees the vault holds");
     process.exit(1);
   }
   const link = connect(requireEnv());
@@ -191,7 +191,7 @@ async function collectCommand(amount: string | undefined): Promise<void> {
   const config = await solo.fetchConfig();
   if (config === null) throw new Error("The market is not created on this chain. Run `just deploy` first.");
   const vault = await solo.fetchVault();
-  log(`The vault holds ${money(vault.fees)} tUSD of protocol fees (${config.params.protocolFeeBps / 100}% of every stake).`);
+  log(`The vault holds ${money(vault.fees)} USDC of protocol fees (${config.params.protocolFeeBps / 100}% of every stake).`);
   if (vault.fees === 0n) return;
   if (config.treasury !== operator.publicKey.toBase58()) {
     log(`The treasury is the key ${config.treasury}, not this wallet's: its holder collects.`);
@@ -205,7 +205,7 @@ async function collectCommand(amount: string | undefined): Promise<void> {
     [solo.createAta(me, me), solo.collectFees({ treasury: me, to: solo.ata(me), amount: taken })],
     [operator],
   );
-  log(`Collected ${money(taken)} tUSD in ${signature}`);
+  log(`Collected ${money(taken)} USDC in ${signature}`);
 }
 
 async function serveCommand(): Promise<void> {
@@ -278,7 +278,7 @@ async function main(): Promise<void> {
     default:
       console.error(`Unknown command: ${command}`);
       console.error(
-        "Commands: status | keygen | deploy [tUSD] | pause | unpause | set <name> <value> | collect [tUSD] | serve | smoke [url] [trades] [wait]",
+        "Commands: status | keygen | deploy [USDC] | pause | unpause | set <name> <value> | collect [USDC] | serve | smoke [url] [trades] [wait]",
       );
       process.exit(1);
   }

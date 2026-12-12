@@ -22,12 +22,12 @@ export type DeployInput = {
   /** The key that may collect fees, base58. Left out: the operator. */
   treasury?: string;
   params: Params;
-  /** tUSD the operator mints and deposits as the first liquidity. */
+  /** USDC the operator mints and deposits as the first liquidity. */
   liquidity?: bigint;
   log?: (line: string) => void;
 };
 
-/** Mint tUSD from the faucet to the operator and put it in the vault. */
+/** Mint USDC from the faucet to the operator and put it in the vault. */
 export async function seedVault(solo: Solo, operator: Keypair, amount: bigint, log: (line: string) => void = () => {}) {
   const { connection } = solo;
   const me = operator.publicKey;
@@ -46,7 +46,7 @@ export async function seedVault(solo: Solo, operator: Keypair, amount: bigint, l
     [solo.createAta(me, me, solo.shareMint), solo.deposit({ depositor: me, amount })],
     [operator],
   );
-  log(`Vault seeded with ${amount / TUSD} tUSD in ${signature}`);
+  log(`Vault seeded with ${amount / TUSD} USDC in ${signature}`);
 }
 
 /** Is the program on this chain? */
@@ -56,7 +56,7 @@ export async function programIsDeployed(solo: Solo): Promise<boolean> {
 }
 
 /**
- * Create the instance, step by step, skipping what is already there: tUSD,
+ * Create the instance, step by step, skipping what is already there: USDC,
  * then the configuration and the vault, then the first liquidity.
  */
 export async function deployInstance(input: DeployInput): Promise<DeploymentFile> {
@@ -75,7 +75,7 @@ export async function deployInstance(input: DeployInput): Promise<DeploymentFile
 
   if ((await connection.getAccountInfo(solo.tusdMint)) === null) {
     const signature = await sendAndConfirm(connection, [solo.initFaucet({ payer: me })], [operator]);
-    log(`tUSD created: ${solo.tusdMint.toBase58()} (${signature})`);
+    log(`USDC created: ${solo.tusdMint.toBase58()} (${signature})`);
   }
 
   let config = await solo.fetchConfig();

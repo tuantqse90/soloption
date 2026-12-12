@@ -71,16 +71,16 @@ export async function smoke(
   log(`Player ${address}`);
 
   const faucet = await ok("/v1/faucet", { address });
-  log(`Faucet: ${show(faucet.tusd)} tUSD in ${faucet.txHash}`);
-  // The operator pays every fee: the player needs the tUSD and no SOL at all.
-  await until("the faucet's tUSD", balance, (b) => BigInt(b.wallet.tusd) >= BigInt(faucet.tusd), block * 30);
+  log(`Faucet: ${show(faucet.tusd)} USDC in ${faucet.txHash}`);
+  // The operator pays every fee: the player needs the USDC and no SOL at all.
+  await until("the faucet's USDC", balance, (b) => BigInt(b.wallet.tusd) >= BigInt(faucet.tusd), block * 30);
   if ((await balance()).wallet.lamports !== "0") throw new Error("A new player should hold no SOL");
 
   const fund = await walletTx("account.fund", {
     amount: (100n * TUSD).toString(),
     session: { key: session.publicKey, expiry: Date.now() + 3_600_000 },
   });
-  log(`Trading account funded with 100.00 tUSD in ${fund.txHash}`);
+  log(`Trading account funded with 100.00 USDC in ${fund.txHash}`);
 
   const duration = config.durations[0].seconds as number;
   const ids: string[] = [];
@@ -117,12 +117,12 @@ export async function smoke(
     log(`  ${position.feed} ${position.side}: ${position.state} (strike ${position.strike}, close ${position.closePrice}) in ${position.closeTx}`);
   }
   await until("the account balance", balance, (b) => b.account.tusd === expected.toString(), block * 30);
-  log(`Trading account now holds ${show(expected)} tUSD, as the results say.`);
+  log(`Trading account now holds ${show(expected)} USDC, as the results say.`);
 
   const withdrawn = await walletTx("account.withdraw", { amount: "all" });
   await until("the withdrawal", balance, (b) => b.account.tusd === "0", block * 30);
   const end = await balance();
-  log(`Withdrew everything in ${withdrawn.txHash}. Wallet: ${show(end.wallet.tusd)} tUSD.`);
+  log(`Withdrew everything in ${withdrawn.txHash}. Wallet: ${show(end.wallet.tusd)} USDC.`);
   if (BigInt(end.wallet.tusd) !== BigInt(faucet.tusd) - 100n * TUSD + expected) {
     throw new Error("The wallet does not hold what the results say it should");
   }
@@ -131,7 +131,7 @@ export async function smoke(
   const vault = () => ok(`/v1/vault?address=${address}`);
   const deposit = await walletTx("vault.deposit", { amount: (200n * TUSD).toString() });
   const mine = await until("the vault shares", vault, (v) => BigInt(v.yourShares) > 0n, block * 30);
-  log(`Vault: 200.00 tUSD in for ${show(mine.yourShares)} shares in ${deposit.txHash}`);
+  log(`Vault: 200.00 USDC in for ${show(mine.yourShares)} shares in ${deposit.txHash}`);
 
   const half = (BigInt(mine.yourShares) / 2n).toString();
   const asked = await walletTx("vault.withdraw", { shares: half });
@@ -163,7 +163,7 @@ export async function smoke(
     log(`Waiting for it (about ${Math.ceil((due - Date.now()) / 60_000)} min) ...`);
     await until("the payment", vault, (v) => v.requests.length === 0 && v.yourShares === "0", seconds);
     const paid = await until("the payment to reach the wallet", balance, (b) => BigInt(b.wallet.tusd) > before, block * 30);
-    log(`Paid ${show(BigInt(paid.wallet.tusd) - before)} tUSD without another signature. Wallet: ${show(paid.wallet.tusd)} tUSD.`);
+    log(`Paid ${show(BigInt(paid.wallet.tusd) - before)} USDC without another signature. Wallet: ${show(paid.wallet.tusd)} USDC.`);
   } else {
     log("Not waiting for it: pass `wait` to see the payment.");
   }

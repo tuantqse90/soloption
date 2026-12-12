@@ -167,7 +167,7 @@ const WEEK_MS = 7 * 86_400_000;
 const YEAR_MS = 365 * 86_400_000;
 
 
-/** Where a vault deposit's tUSD comes from: so much from the trading account, the rest from the wallet. */
+/** Where a vault deposit's USDC comes from: so much from the trading account, the rest from the wallet. */
 function depositSources(
   wallet: { walletTusd: bigint; accountTusd: bigint },
   amount: bigint,
@@ -176,7 +176,7 @@ function depositSources(
   if (fromAccount > amount) throw new ApiError("BAD_AMOUNT", "fromAccount is at most amount");
   if (fromAccount > wallet.accountTusd) throw new ApiError("NO_FUNDS", "The trading account does not hold that much");
   if (amount - fromAccount > wallet.walletTusd) {
-    throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much tUSD.");
+    throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much USDC.");
   }
   return { wallet: amount - fromAccount, account: fromAccount };
 }
@@ -1075,7 +1075,7 @@ export class SimService implements ApiClient {
         const amount = toBig(request.params.amount);
         const session = request.params.session;
         if (amount <= 0n) throw new ApiError("BAD_AMOUNT", "Enter an amount to move.");
-        if (amount > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much tUSD.");
+        if (amount > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much USDC.");
         if (!isAddress(session.key)) throw new ApiError("BAD_SESSION", "The trading key must be a public key in base58.");
         if (session.expiry <= now) throw new ApiError("BAD_SESSION", "The trading key would already be expired.");
         summary = { ...summary, amount: amount.toString(), session };
@@ -1118,7 +1118,7 @@ export class SimService implements ApiClient {
       case "trade": {
         const { feed, side, stake, duration, minPayoutBps } = request.params;
         position = this.quote(wallet.owner, feed, side, stake, duration, false, minPayoutBps);
-        if (toBig(stake) > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much tUSD.");
+        if (toBig(stake) > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much USDC.");
         expiresAt = Math.min(now + this.configNow().quoteHoldMs, position.expiry);
         summary = { ...summary, strike: position.strike, expiry: position.expiry };
         break;
@@ -1178,7 +1178,7 @@ export class SimService implements ApiClient {
     switch (action.action) {
       case "account.fund": {
         const amount = toBig(action.params.amount);
-        if (amount > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much tUSD.");
+        if (amount > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much USDC.");
         wallet.walletTusd -= amount;
         this.effects.push({
           at: landAt,
@@ -1277,7 +1277,7 @@ export class SimService implements ApiClient {
       case "trade": {
         position = build.position!;
         const stake = toBig(position.stake);
-        if (stake > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much tUSD.");
+        if (stake > wallet.walletTusd) throw new ApiError("INSUFFICIENT_FUNDS", "Your wallet does not hold that much USDC.");
         wallet.walletTusd -= stake;
         position.signed = true;
         position.landAt = landAt;

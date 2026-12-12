@@ -1,5 +1,5 @@
 // The operator service's HTTP API, as docs/init-prompt.md section 5.5 states
-// it. Amounts are decimal strings in base units (tUSD 6 decimals, lamports),
+// it. Amounts are decimal strings in base units (USDC 6 decimals, lamports),
 // prices are numbers in USD, times are POSIX milliseconds. Public keys (and so
 // owners and addresses) are base58, Ed25519 signatures are hex, transactions
 // and their messages are base64, transaction ids are base58 signatures.
@@ -122,7 +122,7 @@ export type Config = {
   payout?: PayoutSchedule;
   /** How long the price of a wallet-signed trade is held. */
   quoteHoldMs: number;
-  /** What the faucet gives: tUSD, and lamports of test SOL where it has some. */
+  /** What the faucet gives: USDC, and lamports of test SOL where it has some. */
   faucet: { tusd: string; sol: string | null };
   /** Expected time to a confirmation. */
   blockTimeMs: number;

@@ -195,7 +195,7 @@ export function WalletScreen() {
         <div className="tile">
           <span>In your wallet</span>
           <b>{usd(walletTusd)}</b>
-          <small>{lamports > 0n ? `tUSD, plus ${sol(lamports)}` : "tUSD. Fees are paid for you"}</small>
+          <small>{lamports > 0n ? `USDC, plus ${sol(lamports)}` : "USDC. Fees are paid for you"}</small>
         </div>
         <div className="tile">
           <span>Trading account</span>
@@ -217,14 +217,14 @@ export function WalletScreen() {
         <div className="tile tile-total">
           <span>Total</span>
           <b>{usd(total)}</b>
-          <small>tUSD is a test stablecoin with no value</small>
+          <small>Test USDC: this market's own devnet token, no value</small>
         </div>
       </div>
       {walletTusd === 0n && accountTusd === 0n ? (
         <div className="card">
           <h2>Get test funds</h2>
           <p className="muted">
-            The faucet sends {usd(config?.faucet.tusd ?? "0", { cents: false })} of test tUSD to your wallet
+            The faucet sends {usd(config?.faucet.tusd ?? "0", { cents: false })} of test USDC to your wallet
             {config?.faucet.sol ? `, with ${sol(config.faucet.sol)}` : ""}. It is free and has no value.
           </p>
           <FaucetButton />
@@ -389,7 +389,7 @@ export function VaultScreen() {
         <div className="tile">
           <span>Vault size</span>
           <b>{usd(nav, { cents: false })}</b>
-          <small>tUSD, free and in open trades</small>
+          <small>USDC, free and in open trades</small>
         </div>
         {performance !== null && performance.apy === null ? (
           // A young vault: what the share price did so far, not yet on a year.
@@ -663,8 +663,8 @@ export function VaultScreen() {
                       tab === "withdraw"
                         ? "That is more than your share."
                         : accountTusd > 0n
-                          ? "Your wallet and trading account together do not hold that much tUSD."
-                          : "Your wallet does not hold that much tUSD."
+                          ? "Your wallet and trading account together do not hold that much USDC."
+                          : "Your wallet does not hold that much USDC."
                     }
                   />
                 ) : null}

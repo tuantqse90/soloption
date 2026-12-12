@@ -40,7 +40,7 @@ keygen: _install
     @npm run --silent start -- keygen
 
 # Create the market of the program on the configured network: the test
-# stablecoin, the configuration and the vault, and <liquidity> tUSD of first
+# stablecoin, the configuration and the vault, and <liquidity> USDC of first
 # liquidity. The program itself is deployed by `just -f ../on-chain/Justfile
 # deploy`. Records the instance in deployments/<network>.json.
 deploy liquidity="50000": _install
@@ -56,7 +56,7 @@ unpause: _install
 
 # Take the protocol's fees out of the vault into the operator's wallet, when it
 # is the treasury (the default). A running operator service does this by
-# itself once COLLECT_FEES_AT tUSD have gathered. With no amount: all of them.
+# itself once COLLECT_FEES_AT USDC have gathered. With no amount: all of them.
 collect amount="": _install
     npm run --silent start -- collect {{amount}}
 

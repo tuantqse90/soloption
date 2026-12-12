@@ -130,7 +130,7 @@ describe("what the last day's trades left the vault", () => {
       T,
       50,
     );
-    // 0.5% of 25, 25 and 5 tUSD.
+    // 0.5% of 25, 25 and 5 USDC.
     expect(day.fees).toBe("275000");
     expect(day.trades).toBe(4);
   });

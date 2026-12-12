@@ -33,8 +33,9 @@ treasury and oracle keys. The program does not assume that.
 ## 2. Assets
 
 - **Stablecoin**: any SPL token mint, fixed at `initialize`. The reference
-  deployment uses **tUSD**, a test token the program itself mints through an
-  open faucet (§5.6). tUSD has no value.
+  deployment uses a **test USDC**: a token of the program's own, minted through
+  an open faucet (§5.6) and shown in the app as USDC. It is not Circle's USDC
+  and has no value.
 - **Shares**: an SPL mint owned by the vault PDA (`share_mint`, with the stablecoin's decimals).
   One instance, one share token.
 
@@ -54,7 +55,7 @@ nonces are `u64` little-endian.
 | `Withdrawal` | `"withdrawal"`, owner, nonce | `owner`, `rent_payer`, `shares`, `claimable_at` |
 | `TradingAccount` | `"account"`, owner | `owner`, `session`, `session_expiry` |
 | trading account tokens | `"account_tokens"`, owner | The account's stablecoin. Authority: `TradingAccount` |
-| tUSD mint | `"tusd"` | Authority: the faucet PDA (`"faucet"`) |
+| USDC mint | `"tusd"` | Authority: the faucet PDA (`"faucet"`) |
 
 There is **one instance per program id**: `Config` and `Vault` have fixed seeds.
 
@@ -87,7 +88,7 @@ leaves while positions are open gives the difference to those who stay.
 | Parameter | Meaning | Reference value (devnet) |
 |-----------|---------|--------------------------|
 | `payout_min_bps`, `payout_max_bps` | The band `reserve / stake` must be in | 7000, 9500 |
-| `min_stake`, `max_stake` | Stake limits | 1 tUSD, 1000 tUSD |
+| `min_stake`, `max_stake` | Stake limits | 1 USDC, 1000 USDC |
 | `max_exposure_bps` | `reserved` may be at most this part of the net asset value | 2500 |
 | `min_lead_ms`, `max_duration_ms` | Limits of `expiry − opened_at` | 20 s, 20 min |
 | `max_quote_age_ms` | How far `opened_at` may be from the cluster clock when the trade lands | 90 s |
@@ -217,11 +218,11 @@ the block, so nobody can hold up a result by using the vault first.
 
 ### 5.6 The faucet
 
-- **`init_faucet()`** — creates the tUSD mint. Once per program.
-- **`faucet(amount)`** — anyone. Mints up to 10 000 tUSD per instruction to any
-  tUSD token account.
+- **`init_faucet()`** — creates the USDC mint. Once per program.
+- **`faucet(amount)`** — anyone. Mints up to 10 000 USDC per instruction to any
+  USDC token account.
 
-tUSD is a test token: the faucet is open on purpose. An instance initialised
+USDC is a test token: the faucet is open on purpose. An instance initialised
 with another stablecoin has nothing to do with it.
 
 ## 6. Invariants

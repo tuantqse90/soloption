@@ -218,7 +218,7 @@ export class Solo {
     return this.pda(seed("withdrawal"), key(owner).toBuffer(), u64le(nonce));
   }
 
-  /** The stablecoin of this market: the mint in its Config. tUSD until one is read. */
+  /** The stablecoin of this market: the mint in its Config. USDC until one is read. */
   get stableMint(): PublicKey {
     return this.stable ?? this.tusdMint;
   }
@@ -435,12 +435,12 @@ export class Solo {
     );
   }
 
-  /** Create tUSD, the test stablecoin. Once per program. */
+  /** Create USDC, the test stablecoin. Once per program. */
   initFaucet(input: { payer: PublicKey | string }) {
     return this.ix("init_faucet", { payer: key(input.payer), tusdMint: this.tusdMint, faucet: this.faucetAuthority });
   }
 
-  /** Mint test tUSD to a token account: at most 10,000 at a time. */
+  /** Mint test USDC to a token account: at most 10,000 at a time. */
   faucet(input: { to: PublicKey | string; amount: bigint }) {
     return this.ix(
       "faucet",

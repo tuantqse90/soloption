@@ -278,7 +278,7 @@ function StakeInput({ stake }: { stake: bigint }) {
     <input
       className="stake-input"
       inputMode="decimal"
-      aria-label="Amount to invest, in tUSD"
+      aria-label="Amount to invest, in USDC"
       value={draft ?? usdShort(stake).slice(1)}
       onFocus={(e) => {
         setDraft(usdShort(stake).slice(1).replace(/,/g, ""));

@@ -119,7 +119,7 @@ describe("the schedule from the environment", () => {
     expect(scheduleFromEnv({})).toEqual(DEFAULT_SCHEDULE);
   });
 
-  it("takes the two ends in basis points and the full volume in tUSD", () => {
+  it("takes the two ends in basis points and the full volume in USDC", () => {
     expect(scheduleFromEnv({ PAYOUT_QUIET_BPS: "8500", PAYOUT_BUSY_BPS: "9200", PAYOUT_FULL_VOLUME: "400" })).toEqual({
       ...DEFAULT_SCHEDULE,
       quietBps: 8_500,

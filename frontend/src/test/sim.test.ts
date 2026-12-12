@@ -70,7 +70,7 @@ describe("simulation: funds", () => {
     expect(balance.wallet?.tusd).toBe(tusd(900).toString());
     expect(balance.account.tusd).toBe(tusd(100).toString());
     expect(balance.account.session).toEqual(w.session);
-    // Opening it cost the wallet nothing but the tUSD it moved.
+    // Opening it cost the wallet nothing but the USDC it moved.
     expect(balance.wallet?.lamports).toBe("50000000");
   });
 

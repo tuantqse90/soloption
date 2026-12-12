@@ -196,7 +196,7 @@ export function AmountField({
           aria-label={label}
           autoComplete="off"
         />
-        <span className="amount-unit">tUSD</span>
+        <span className="amount-unit">USDC</span>
       </div>
       {quick ? (
         <div className="chips">

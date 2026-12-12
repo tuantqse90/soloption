@@ -145,7 +145,7 @@ const PREFS_KEY = "solo.prefs.v1";
 const CONNECTED_KEY = "solo.connected.v1";
 const DRAWINGS_KEY = "solo.drawings.v1";
 /**
- * Where a vault deposit takes its tUSD: the wallet first, then the trading
+ * Where a vault deposit takes its USDC: the wallet first, then the trading
  * account for what the wallet does not hold.
  */
 export function depositSources(
@@ -931,7 +931,7 @@ export class Store {
     if (stake > this.spendable()) {
       return this.oneTapActive()
         ? "Your trading account does not hold that much. Deposit to keep trading."
-        : "Your wallet does not hold that much tUSD.";
+        : "Your wallet does not hold that much USDC.";
     }
     return null;
   }
@@ -1084,7 +1084,7 @@ export class Store {
   }
 
   /**
-   * Move tUSD from the wallet into the trading account. With no usable trading
+   * Move USDC from the wallet into the trading account. With no usable trading
    * key yet, this is also what turns one tap on: a new key is made here and
    * named in the transaction the wallet signs.
    */
@@ -1117,7 +1117,7 @@ export class Store {
   }
 
   /**
-   * Put tUSD into the vault. What the wallet does not hold comes out of the
+   * Put USDC into the vault. What the wallet does not hold comes out of the
    * trading account, in the same transaction: one signature either way.
    */
   async vaultDeposit(amount: bigint): Promise<SubmitResponse> {
@@ -1173,7 +1173,7 @@ export class Store {
         {
           id: `faucet-${result.txHash}`,
           label: "Test funds",
-          detail: result.sol ? "Faucet: tUSD and test SOL" : "Faucet: tUSD",
+          detail: result.sol ? "Faucet: USDC and test SOL" : "Faucet: USDC",
           amount: usd(result.tusd),
           txHash: result.txHash,
           at: this.now(),

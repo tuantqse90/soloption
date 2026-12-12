@@ -26,7 +26,7 @@ export type PayoutSchedule = {
 
 const TUSD = 1_000_000n;
 
-/** 90% while quiet, a point more for every 200 tUSD of the last hour, 95% from 1,000. */
+/** 90% while quiet, a point more for every 200 USDC of the last hour, 95% from 1,000. */
 export const DEFAULT_SCHEDULE: PayoutSchedule = {
   quietBps: 9_000,
   busyBps: 9_500,
@@ -115,7 +115,7 @@ export function volumes(
 
 /**
  * A schedule from the environment: `PAYOUT_QUIET_BPS`, `PAYOUT_BUSY_BPS` and
- * `PAYOUT_FULL_VOLUME` (in tUSD). What is not set keeps its default.
+ * `PAYOUT_FULL_VOLUME` (in USDC). What is not set keeps its default.
  */
 export function scheduleFromEnv(env: NodeJS.ProcessEnv = process.env): PayoutSchedule {
   const number = (key: string, fallback: number): number => {
