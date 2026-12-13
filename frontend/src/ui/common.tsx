@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { shorten } from "../lib/hex";
 import { COINGECKO_URL, explorerUrl, fromCoinGecko } from "../lib/links";
+import { networkLabel } from "../lib/setup";
 import { useAppState, useStore } from "../store/react";
 import { describeError } from "../store/store";
 import { WalletDeclined } from "../wallet/types";
@@ -139,8 +140,12 @@ export function useAction(): {
 
 /** What the wallet is doing while an action is being signed. */
 export function Working({ text }: { text?: string }) {
-  const { wallet } = useAppState();
+  const { wallet, config } = useAppState();
   const browser = wallet?.kind === "browser";
+  // A wallet that only knows mainnet cannot read a transaction of another
+  // network, and some then refuse to confirm it: say what to do about it.
+  const network = config?.network;
+  const offMainnet = !browser && network !== undefined && network !== "mainnet";
   return (
     <div className="state">
       <div className="state-icon">
@@ -148,6 +153,12 @@ export function Working({ text }: { text?: string }) {
       </div>
       <div className="state-title">{browser ? "Signing in this browser" : "Waiting for your wallet"}</div>
       <div className="state-text">{text ?? (browser ? "This takes a moment." : "Approve it there.")}</div>
+      {offMainnet ? (
+        <div className="state-hint">
+          This is {networkLabel(network)}. If your wallet cannot confirm, it has no such network: switch it to{" "}
+          {network === "localnet" ? "the local validator" : "Devnet (Phantom: Testnet mode)"}, or connect the wallet in this browser instead.
+        </div>
+      ) : null}
     </div>
   );
 }
