@@ -10,7 +10,7 @@ import { networkLabel } from "../lib/setup";
 import { useAppState, useLive, useNow, useStore } from "../store/react";
 import { isQuoteExpired } from "../api/types";
 import { describeError, priceSourceText, type Route } from "../store/store";
-import { FEATURED, walletRegistry } from "../wallet/solana";
+import { externalWallets, FEATURED, walletRegistry } from "../wallet/solana";
 import { WalletDeclined } from "../wallet/types";
 import { AmountField, blockWait, ErrorNote, PriceCredit, FaucetButton, Sheet, TxLink, useAction, Working } from "./common";
 import {
@@ -82,6 +82,7 @@ export function WalletChoices({ onDone }: { onDone?: () => void }) {
   );
   const missing = FEATURED.filter((f) => !installed.some((w) => w.id === f.id));
   const network = networkLabel(config?.network ?? "devnet");
+  const external = externalWallets(config?.network, sim);
 
   const connect = async (id: string) => {
     setBusy(id);
@@ -109,32 +110,36 @@ export function WalletChoices({ onDone }: { onDone?: () => void }) {
         </span>
         {busy === "browser" ? <Spinner /> : null}
       </button>
-      <div className="or">
-        <span>or your own wallet</span>
-      </div>
-      {installed.map((w) => (
-        <button key={w.id} className="choice q" disabled={busy !== null || sim} onClick={() => void connect(w.id)}>
-          <span className="choice-icon">
-            {w.icon ? <img src={w.icon} alt="" width={28} height={28} /> : <IconWallet size={24} />}
-          </span>
-          <span className="choice-text">
-            <b>{w.name}</b>
-            <span>{sim ? "Not used in the simulation" : `On ${network}`}</span>
-          </span>
-          {busy === w.id ? <Spinner /> : null}
-        </button>
-      ))}
-      {missing.map((w) => (
-        <div key={w.id} className="choice choice-off">
-          <span className="choice-icon">
-            <IconWallet size={24} />
-          </span>
-          <span className="choice-text">
-            <b>{w.name}</b>
-            <span>Not installed in this browser</span>
-          </span>
-        </div>
-      ))}
+      {external ? (
+        <>
+          <div className="or">
+            <span>or your own wallet</span>
+          </div>
+          {installed.map((w) => (
+            <button key={w.id} className="choice q" disabled={busy !== null || sim} onClick={() => void connect(w.id)}>
+              <span className="choice-icon">
+                {w.icon ? <img src={w.icon} alt="" width={28} height={28} /> : <IconWallet size={24} />}
+              </span>
+              <span className="choice-text">
+                <b>{w.name}</b>
+                <span>{sim ? "Not used in the simulation" : `On ${network}`}</span>
+              </span>
+              {busy === w.id ? <Spinner /> : null}
+            </button>
+          ))}
+          {missing.map((w) => (
+            <div key={w.id} className="choice choice-off">
+              <span className="choice-icon">
+                <IconWallet size={24} />
+              </span>
+              <span className="choice-text">
+                <b>{w.name}</b>
+                <span>Not installed in this browser</span>
+              </span>
+            </div>
+          ))}
+        </>
+      ) : null}
       {error ? <ErrorNote text={error} /> : null}
     </div>
   );

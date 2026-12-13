@@ -116,8 +116,9 @@ changing the whole build/submit contract.
 
 ### Frontend (`frontend/`)
 
-Thin client of the API. Signs with a Wallet Standard wallet (Phantom, Solflare,
-Backpack), an in-browser wallet, or the trading key (`src/lib/keys.ts`). With
+Thin client of the API. Signs with an in-browser wallet or the trading key
+(`src/lib/keys.ts`); Wallet Standard wallets (Phantom, Solflare, Backpack) are
+offered on mainnet only (`externalWallets` in `src/wallet/solana.ts`). With
 no service it runs a built-in simulation (`src/api/sim.ts`) and says so.
 
 ### Localnet (`localnet/`)

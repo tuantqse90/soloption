@@ -1509,11 +1509,6 @@ input::placeholder {
   font-size: 14px;
   max-width: 320px;
 }
-.state-hint {
-  color: var(--muted);
-  font-size: 12px;
-  max-width: 320px;
-}
 .cancan {
   display: flex;
   flex-direction: column;

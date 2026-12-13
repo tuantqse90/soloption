@@ -48,6 +48,16 @@ export const FEATURED: readonly { id: string; name: string }[] = [
   { id: "backpack", name: "Backpack" },
 ];
 
+/**
+ * Are installed wallets offered? Only on mainnet. Off it, a wallet that knows
+ * mainnet alone cannot read the transaction and will not confirm it (OKX), and
+ * the others need a setting changed first: there the app offers the wallet in
+ * this browser and nothing else.
+ */
+export function externalWallets(network: Network | undefined, sim = false): boolean {
+  return !sim && network === "mainnet";
+}
+
 /** How a wallet is remembered and asked for: its name, lower case. */
 export function walletId(name: string): string {
   return name.trim().toLowerCase();

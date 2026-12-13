@@ -43,7 +43,7 @@ import {
   usableTradingKey,
   type TradingKey,
 } from "../wallet/browser";
-import { connectSolana } from "../wallet/solana";
+import { connectSolana, externalWallets } from "../wallet/solana";
 import { WalletDeclined, type WalletConnection } from "../wallet/types";
 
 // The app's state and everything that changes it. React reads it through
@@ -359,7 +359,8 @@ export class Store {
     if (last === null) return;
     try {
       if (last === "browser") await this.connectBrowser();
-      else if (last.startsWith("solana:") && !this.state.sim) await this.connectWallet(last.slice(7));
+      else if (last.startsWith("solana:") && externalWallets(this.state.config?.network, this.state.sim)) await this.connectWallet(last.slice(7));
+      else this.storage.remove(CONNECTED_KEY);
     } catch {
       this.storage.remove(CONNECTED_KEY);
     }
