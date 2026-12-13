@@ -150,7 +150,9 @@ Ed25519 program:
 [`2LMyzvEn…Ns97t`](https://explorer.solana.com/tx/2LMyzvEnanULUR2cvvrYAcus1s5sj5RRr9gFV14DR4T8sg3nKVUJw3GGAUUZC9j2MFUCxoA7bnAYX6hzZUMNs97t?cluster=devnet).
 
 The public devnet RPC rations requests: for a service that stays up, set
-`SOLANA_RPC_URL` (off-chain/.env.local) to an endpoint of your own.
+`SOLANA_RPC_URL` (off-chain/.env.local) to an endpoint of your own. `SOLANA_RPC_FALLBACK_URLS`
+names endpoints the service turns to at once when the first answers "too many
+requests"; it logs a line a minute while that happens.
 
 ## Tests
 

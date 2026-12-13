@@ -16,6 +16,7 @@ import {
   PACKAGE_DIR,
   saveDeployment,
   type SoloEnv,
+  takeRpcUse,
 } from "../node.js";
 import { CoinGeckoSource } from "../oracle/coingecko.js";
 import { keyPairFrom } from "../oracle/sign.js";
@@ -386,6 +387,13 @@ export async function startService(
     options.keepEveryMs ?? (local ? 1_000 : 3_000),
   );
 
+  // Say so when the RPC endpoint turns requests away: everything slows down then.
+  const rpcWatch = setInterval(() => {
+    const line = takeRpcUse();
+    if (line !== null) log(line);
+  }, 60_000);
+  rpcWatch.unref?.();
+
   // The house bots, when asked for: players like any other, marked as bots.
   let botsTimer: ReturnType<typeof setInterval> | undefined;
   if (options.bots !== undefined) {
@@ -425,6 +433,7 @@ export async function startService(
     url,
     stop: async () => {
       clearInterval(keeper);
+      clearInterval(rpcWatch);
       clearInterval(botsTimer);
       oracle.stop();
       if (options.publish) publishEnv({ API_URL: "", API_PORT: "" });

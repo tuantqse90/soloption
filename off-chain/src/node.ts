@@ -154,8 +154,72 @@ export function loadEnv(): EnvResult {
   };
 }
 
-export function createConnection(env: Pick<SoloEnv, "rpcUrl">): Connection {
-  return new Connection(env.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: false });
+/** RPC endpoints to turn to when the first one says "too many requests": `SOLANA_RPC_FALLBACK_URLS`, comma separated. */
+export function fallbackRpcUrls(): string[] {
+  return (process.env.SOLANA_RPC_FALLBACK_URLS ?? "")
+    .split(",")
+    .map((u) => u.trim())
+    .filter((u) => /^https?:\/\//.test(u));
+}
+
+/** What went to the RPC since the last look: requests by method, and how many were turned away. */
+export type RpcUse = { methods: Map<string, number>; limited: number; rescued: number };
+const rpcUse: RpcUse = { methods: new Map(), limited: 0, rescued: 0 };
+
+/** The RPC use since the last call, as one line; null when nothing was turned away. */
+export function takeRpcUse(): string | null {
+  const { methods, limited, rescued } = rpcUse;
+  const total = [...methods.values()].reduce((a, b) => a + b, 0);
+  const line =
+    limited === 0
+      ? null
+      : `RPC: ${limited} of ${total} request(s) turned away (429), ${rescued} answered by a fallback. ` +
+        [...methods.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .map(([m, n]) => `${m} ${n}`)
+          .join(", ");
+  rpcUse.methods = new Map();
+  rpcUse.limited = 0;
+  rpcUse.rescued = 0;
+  return line;
+}
+
+function methodsOf(body: unknown): string[] {
+  if (typeof body !== "string") return [];
+  try {
+    const parsed = JSON.parse(body) as { method?: string } | { method?: string }[];
+    return (Array.isArray(parsed) ? parsed : [parsed]).map((r) => r.method ?? "?");
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * A connection that counts what it asks, and takes a request the endpoint
+ * turns away (429) to the fallback endpoints at once instead of waiting.
+ */
+export function createConnection(env: Pick<SoloEnv, "rpcUrl">, fallbacks: string[] = fallbackRpcUrls()): Connection {
+  const others = fallbacks.filter((u) => u !== env.rpcUrl);
+  const counting = async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]): Promise<Response> => {
+    for (const method of methodsOf(init?.body)) rpcUse.methods.set(method, (rpcUse.methods.get(method) ?? 0) + 1);
+    const first = await fetch(input, init);
+    if (first.status !== 429) return first;
+    rpcUse.limited += 1;
+    for (const url of others) {
+      try {
+        const next = await fetch(url, init);
+        if (next.ok) {
+          rpcUse.rescued += 1;
+          return next;
+        }
+      } catch {
+        // That one is away too: the next.
+      }
+    }
+    return first;
+  };
+  return new Connection(env.rpcUrl, { commitment: "confirmed", disableRetryOnRateLimit: false, fetch: counting as never });
 }
 
 /** The public key of the oracle's secret, as a base58 address. */
