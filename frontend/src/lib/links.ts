@@ -8,7 +8,7 @@ export function explorerUrl(template: string, tx: string): string {
 }
 
 /** Where CoinGecko asks its data to be credited to. */
-export const COINGECKO_URL = "https://www.coingecko.com/en/api";
+export const COINGECKO_URL = "https://www.coingecko.com?utm_source=soloption&utm_medium=referral";
 
 /** Whether the prices are CoinGecko's, by the service's own word for its source. */
 export function fromCoinGecko(priceSource: string | undefined | null): boolean {

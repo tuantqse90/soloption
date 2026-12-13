@@ -13,11 +13,11 @@ connect, take test funds, turn on one tap.
 Built for *Long Tail: a CoinGecko API Hackathon on Solana* (Trading &
 Financial Markets). Test tokens only; see [Trust and limits](#trust-and-limits).
 
-![The trading screen: BONK/USD, priced from its DEX pools through the CoinGecko API](docs/screens/trade.png)
+![The trading screen: BONK/USD, priced from its DEX pools through the CoinGecko API, with a Higher position open](docs/screens/trade.png)
 
 | | |
 |---|---|
-| ![The first page: the trade screen with live CoinGecko prices](docs/screens/home.png) | ![History: two one-tap trades settled on chain](docs/screens/history.png) |
+| ![The vault on the other side of every trade: its size, what is set aside, a deposit](docs/screens/vault.png) | ![History: four one-tap trades settled on chain](docs/screens/history.png) |
 
 ## Why
 
@@ -206,4 +206,4 @@ Everything in this repository was written on 12 and 13 December 2026, inside
 the hackathon's build window: the Solana program and its tests, the operator
 service, the CoinGecko price source and its markets, and the web app.
 
-Price data by [CoinGecko](https://www.coingecko.com/en/api).
+Price data by [CoinGecko](https://www.coingecko.com).

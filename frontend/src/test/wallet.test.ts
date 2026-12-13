@@ -217,6 +217,6 @@ describe("links and credits", () => {
     expect(fromCoinGecko("Simulated")).toBe(false);
     expect(fromCoinGecko("")).toBe(false);
     expect(fromCoinGecko(undefined)).toBe(false);
-    expect(COINGECKO_URL).toBe("https://www.coingecko.com/en/api");
+    expect(COINGECKO_URL).toBe("https://www.coingecko.com?utm_source=soloption&utm_medium=referral");
   });
 });
