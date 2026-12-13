@@ -17,7 +17,7 @@ Financial Markets). Test tokens only; see [Trust and limits](#trust-and-limits).
 
 | | |
 |---|---|
-| ![Landing page with live CoinGecko prices](docs/screens/home.png) | ![History: two one-tap trades settled on chain](docs/screens/history.png) |
+| ![The first page: the trade screen with live CoinGecko prices](docs/screens/home.png) | ![History: two one-tap trades settled on chain](docs/screens/history.png) |
 
 ## Why
 

@@ -2,7 +2,7 @@ import type { Feed, PayoutSchedule } from "../api/types";
 import { usdShort } from "./money";
 
 // What a win pays follows a market's volume (the stakes of its last hour).
-// The words the ticket, the Vault page and the welcome page put on that.
+// The words the ticket, and the Vault page put on that.
 
 /** `92` for 9200 basis points, `92.5` for 9250. */
 export function percent(bps: number): string {

@@ -6,7 +6,7 @@ import { createTradingKey } from "./wallet/browser";
 // that needs several steps can be opened (and photographed) directly. It only
 // exists on the simulation: main.tsx never calls it with a real service.
 //
-//   welcome                 the landing page
+//   welcome                 the trade screen with no wallet
 //   trade                   funded, one tap on, one trade on chain, three sending
 //   onetap                  funded wallet, the one tap setup sheet open
 //   confirm                 one tap off, the confirm sheet open
@@ -19,7 +19,6 @@ export async function runDemo(name: string, store: Store, sim: SimService): Prom
   if (name === "welcome" || name === "connect") store.disconnect();
   if (name === "welcome") return;
   if (name === "connect") {
-    store.enter();
     store.open({ kind: "connect" });
     return;
   }

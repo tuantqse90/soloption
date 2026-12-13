@@ -207,7 +207,7 @@ function Footer() {
   );
 }
 
-/** The frame around every screen but the welcome one. */
+/** The frame around every screen. */
 export function Shell({ children }: { children: ReactNode }) {
   const phone = usePhone();
   if (phone) {

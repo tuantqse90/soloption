@@ -134,7 +134,6 @@ describe("store: starting up", () => {
     const again = new Store({ api: a.sim, storage: a.storage, now: a.now, timers: false });
     await again.init();
     expect(again.getState().wallet?.address).toBe(wallet.address);
-    expect(again.getState().entered).toBe(true);
   });
 
   it("has one tap off until the account names this browser's trading key", async () => {

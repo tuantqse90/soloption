@@ -123,8 +123,6 @@ export type AppState = {
   activity: Activity[];
   /** Taps sent and not yet answered. */
   inFlight: number;
-  /** Past the welcome screen: connected, or looking around without a wallet. */
-  entered: boolean;
 };
 
 export type Live = {
@@ -251,7 +249,6 @@ export class Store {
       notices: [],
       activity: [],
       inFlight: 0,
-      entered: false,
     };
   }
 
@@ -625,13 +622,8 @@ export class Store {
   }
 
   go(route: Route): void {
-    this.set({ route, sheet: null, entered: true });
+    this.set({ route, sheet: null });
     if (route === "leaders") void this.refreshSocial();
-  }
-
-  /** Leave the welcome screen without a wallet. */
-  enter(): void {
-    this.set({ entered: true });
   }
 
   open(sheet: Sheet): void {
@@ -674,7 +666,7 @@ export class Store {
     this.seenAt.clear();
     this.closedAt.clear();
     this.landedAt.clear();
-    this.set({ wallet, balance: null, positions: [], closed: [], activity: [], entered: true });
+    this.set({ wallet, balance: null, positions: [], closed: [], activity: [] });
     this.storage.set(CONNECTED_KEY, remember);
     this.openStream(wallet.owner);
     await this.refresh();
@@ -701,7 +693,6 @@ export class Store {
       activity: [],
       sheet: null,
       route: "trade",
-      entered: false,
     });
     this.openStream(null);
     void this.refreshSocial();

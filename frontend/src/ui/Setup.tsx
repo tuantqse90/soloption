@@ -140,7 +140,7 @@ export function SetupScreen({
 
   return (
     <div className="setup dots">
-      <header className="welcome-bar">
+      <header className="setup-bar">
         <span className="brand">
           <Logo size={28} /> <Wordmark />
         </span>

@@ -3,15 +3,13 @@ import { useState } from "react";
 import type { WithdrawalRequest } from "../api/types";
 import { clock, countdown, dayTime, durationLabel } from "../lib/grid";
 import { shorten } from "../lib/hex";
-import { exactAmount, formatPrice, formatUnits, parseAmount, sol, toBig, usd } from "../lib/money";
-import { networkLabel } from "../lib/setup";
+import { exactAmount, formatUnits, parseAmount, sol, toBig, usd } from "../lib/money";
 import { edgeRange, feePer100, netEdgeRange, payoutRange, percent, scheduleLine } from "../lib/payout";
 import { sharesForDeposit, sharesToWithdraw, signedPct } from "../lib/vault";
-import { useAppState, useLive, useNow, usePhone, useStore } from "../store/react";
+import { useAppState, useNow, usePhone, useStore } from "../store/react";
 import { depositSources } from "../store/store";
 import { AmountField, blockWait, CopyText, ErrorNote, FaucetButton, TxLink, useAction, Working } from "./common";
-import { Coin, IconBolt, IconCheck, IconDown, IconUp, Logo, Wordmark } from "./icons";
-import { WalletChoices } from "./Sheets";
+import { IconBolt, IconCheck, Logo } from "./icons";
 import { Avatar } from "./Social";
 import { ClosedList, HistoryTable } from "./Trade";
 
@@ -40,112 +38,6 @@ export function Spark({ feed, width = 44, height = 22 }: { feed: string; width?:
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" style={{ display: "block", flex: "none" }}>
       <path d={sparkPath(points, width, height)} fill="none" stroke={last >= first ? "#3BD16F" : "#FF6B5B"} strokeWidth="1.5" />
     </svg>
-  );
-}
-
-// ------------------------------------------------------------------ welcome
-
-export function Welcome() {
-  const store = useStore();
-  const { config, vault, sim } = useAppState();
-  useLive(2);
-  const [connecting, setConnecting] = useState(false);
-  if (!config) return null;
-  const top = Math.max(...config.feeds.map((f) => f.payoutBps), config.payout?.busyBps ?? 0);
-  const shortest = Math.min(...config.durations.map((d) => d.seconds));
-  const hero = config.feeds[0];
-  const heroPrice = hero ? store.live.prices.get(hero.id)?.price : undefined;
-  const network = networkLabel(config.network);
-
-  return (
-    <div className="welcome dots">
-      <header className="welcome-bar">
-        <span className="brand">
-          <Logo size={28} /> <Wordmark />
-        </span>
-        <button className="btn btn-outline" onClick={() => setConnecting(true)}>
-          Connect wallet
-        </button>
-      </header>
-      <main className="welcome-main">
-        <section className="welcome-copy">
-          <h1>Trade the next {durationLabel(shortest).replace(/^1 min$/, "minute").replace(" min", " minutes")}.</h1>
-          <p>
-            {sim
-              ? "Higher or lower on majors, Solana's long tail and tokenized stocks, in test dollars. This is the built-in simulation: nothing is sent to a chain. With the service running, every trade is a Solana transaction and winners are paid from an onchain vault."
-              : `Higher or lower on majors, Solana's long tail and tokenized stocks, in test dollars. Every trade is a transaction on ${network}, and winners are paid from an onchain vault.`}
-          </p>
-          {connecting ? (
-            <div className="welcome-connect rise">
-              <WalletChoices />
-            </div>
-          ) : (
-            <div className="welcome-cta">
-              <button className="btn btn-primary btn-big" onClick={() => setConnecting(true)}>
-                Connect wallet
-              </button>
-              <button className="btn btn-ghost btn-big" onClick={() => store.enter()}>
-                Look around first
-              </button>
-            </div>
-          )}
-          <dl className="welcome-stats">
-            <div>
-              <dt>{vault ? usd(vault.nav, { cents: false }) : "–"}</dt>
-              <dd>in the vault</dd>
-            </div>
-            <div>
-              <dt>{percent(top)}%</dt>
-              <dd>top payout</dd>
-            </div>
-            <div>
-              <dt>{durationLabel(shortest)}</dt>
-              <dd>shortest trade</dd>
-            </div>
-          </dl>
-        </section>
-        {hero ? (
-          <section className="welcome-card" aria-label={`${hero.id} right now`}>
-            <div className="welcome-card-head">
-              <Coin symbol={hero.id} size={34} />
-              <div>
-                <b>{hero.id}</b>
-                <span>{durationLabel(shortest)} trade</span>
-              </div>
-              <strong>{heroPrice === undefined ? "–" : formatPrice(heroPrice, hero.decimals)}</strong>
-            </div>
-            <div className="welcome-spark">
-              <Spark feed={hero.id} width={360} height={120} />
-            </div>
-            <div className="welcome-sides">
-              <div className="welcome-side side-up">
-                <IconUp size={22} stroke={2.2} /> Higher
-              </div>
-              <div className="welcome-profit">
-                <span>Profit</span>
-                <b>+{percent(hero.payoutBps)}%</b>
-              </div>
-              <div className="welcome-side side-down">
-                <IconDown size={22} stroke={2.2} /> Lower
-              </div>
-            </div>
-          </section>
-        ) : null}
-      </main>
-      <footer className="welcome-ticker">
-        {config.feeds.map((f) => {
-          const price = store.live.prices.get(f.id)?.price;
-          return (
-            <span key={f.id}>
-              <Coin symbol={f.id} size={20} />
-              <b>{f.id}</b>
-              {price === undefined ? "–" : formatPrice(price, f.decimals)}
-              <Spark feed={f.id} />
-            </span>
-          );
-        })}
-      </footer>
-    </div>
   );
 }
 

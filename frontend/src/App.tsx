@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useAppState, useStore } from "./store/react";
 import type { Route } from "./store/store";
 import { Logo, Spinner } from "./ui/icons";
-import { AccountScreen, HistoryScreen, VaultScreen, WalletScreen, Welcome } from "./ui/Screens";
+import { AccountScreen, HistoryScreen, VaultScreen, WalletScreen } from "./ui/Screens";
 import { Sheets } from "./ui/Sheets";
 import { Notices, Shell, SimBanner } from "./ui/Shell";
 import { LeadersScreen } from "./ui/Social";
@@ -30,10 +30,10 @@ export function App() {
     return () => window.removeEventListener("hashchange", onHash);
   }, [store]);
   useEffect(() => {
-    if (state.phase !== "ready" || !state.entered) return;
+    if (state.phase !== "ready") return;
     const hash = `#/${state.route}`;
     if (window.location.hash !== hash) window.history.replaceState(null, "", hash);
-  }, [state.phase, state.entered, state.route]);
+  }, [state.phase, state.route]);
 
   if (state.phase === "loading") {
     return (
@@ -79,7 +79,7 @@ export function App() {
   return (
     <div className={`app${state.sim ? " app-sim" : ""}`}>
       {state.sim ? <SimBanner /> : null}
-      {state.entered ? <Shell>{screen}</Shell> : <Welcome />}
+      <Shell>{screen}</Shell>
       <Sheets />
       <Notices />
     </div>
