@@ -13,6 +13,9 @@ the program.
 Devnet. No SOL and no wallet extension needed: connect, take test funds, turn
 on one tap.
 
+**Watch it:** [demo video, 1 min 44 s](https://youtu.be/OpnPTF1PwFo): four
+Higher/Lower trades settled on devnet, then where the vault comes from.
+
 Built for *Long Tail: a CoinGecko API Hackathon on Solana*, Trading & Financial
 Markets track. Test tokens only: see [Trust and limits](#trust-and-limits).
 
